@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.jeanhh.vibevoice-transcribe-web</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/ABSOLUTE/PATH/TO/REPOSITORY/.venv/bin/python</string>
+        <string>-m</string>
+        <string>uvicorn</string>
+        <string>meeting_transcriber.web:app</string>
+        <string>--host</string>
+        <string>0.0.0.0</string>
+        <string>--port</string>
+        <string>8898</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/ABSOLUTE/PATH/TO/REPOSITORY</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>MEETING_GOG_ACCOUNT</key>
+        <string>your-account@example.com</string>
+        <key>MEETING_ASR_BACKEND</key>
+        <string>qwen</string>
+        <key>MEETING_QWEN_ASR_BINARY</key>
+        <string>/ABSOLUTE/PATH/TO/qwen_asr</string>
+        <key>MEETING_QWEN_ASR_MODEL</key>
+        <string>/ABSOLUTE/PATH/TO/qwen3-asr-1.7b</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/ABSOLUTE/PATH/TO/REPOSITORY/web-server.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/ABSOLUTE/PATH/TO/REPOSITORY/web-server.err.log</string>
+</dict>
+</plist>

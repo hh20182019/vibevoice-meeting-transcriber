@@ -1,0 +1,101 @@
+[project]
+name = "meeting-transcriber"
+version = "0.1.0"
+description = "Transcribe long-form meeting recordings with speaker labels."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "anyio>=4",
+    "fastapi>=0.141.1",
+    "httpx2[brotli,http2,zstd]>=2.10.0",
+    "mlx-audio[stt]==0.4.6",
+    "python-multipart>=0.0.32",
+    "sherpa-onnx==1.13.4",
+    "typer>=0.16",
+    "uvicorn[standard]>=0.52.1",
+]
+
+[project.scripts]
+meeting-transcribe = "meeting_transcriber.cli:app"
+
+[[tool.uv.dependency-metadata]]
+name = "sherpa-onnx"
+version = "1.13.4"
+requires-dist = ["sherpa-onnx-core==1.13.4"]
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.31",
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.12",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.basedpyright]
+typeCheckingMode = "all"
+pythonVersion = "3.13"
+pythonPlatform = "All"
+stubPath = "typings"
+include = ["src", "tests"]
+exclude = ["**/__pycache__", "**/.venv", "**/build", "**/dist"]
+reportUnusedCallResult = "warning"
+reportUnnecessaryTypeIgnoreComment = "error"
+reportUnusedVariable = "error"
+reportMissingParameterType = "error"
+reportPrivateUsage = "error"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",
+    "ISC001",
+    "D203",
+    "D213",
+    "D100",
+    "D101",
+    "D103",
+    "D104",
+    "D105",
+    "CPY001",
+    "FBT001",
+    "FBT002",
+    "TD002",
+    "TD003",
+    "FIX002",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "ARG", "PLR2004", "SLF001", "D", "FLY002"]
+"src/meeting_transcriber/pipeline.py" = ["S603"]
+"src/meeting_transcriber/meeting_minutes.py" = ["S603"]
+"src/meeting_transcriber/email_delivery.py" = ["S603"]
+"src/meeting_transcriber/speaker_profiles.py" = ["D102", "D107"]
+"src/meeting_transcriber/web.py" = ["D102", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-config", "--strict-markers"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在本机将会议录音转录为带说话人标签的 TXT">
+  <title>会议转录 · 本地版</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <p class="eyebrow">MEETING TRANSCRIBER</p>
+      <h1>会议转录 · 本地版</h1>
+    </div>
+    <span class="local-tag">全程本地处理</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-intro">
+      <div>
+        <p class="eyebrow accent">LONG AUDIO / MULTI-SPEAKER</p>
+        <h2 id="page-intro">把会议录音，变成<br><em>可编辑的文字。</em></h2>
+        <p class="intro-copy">上传 Apple 设备的 M4A 录音，VibeVoice 会在本机识别时间戳和说话人，并导出 UTF-8 TXT。</p>
+      </div>
+      <div class="intro-note"><span class="note-dot"></span><span>不上传云端<br>适合内部会议</span></div>
+    </section>
+
+    <section class="card upload-card" aria-labelledby="upload-title">
+      <div class="section-heading">
+        <div><span class="step">01</span><h3 id="upload-title">选择录音</h3></div>
+        <span class="support-label">M4A / MP3 / WAV</span>
+      </div>
+      <button class="drop-zone" id="drop-zone" type="button" aria-describedby="file-help">
+        <input id="file-input" type="file" accept=".m4a,.mp3,.wav,.mp4,.aac,.flac,.ogg" hidden>
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <span class="drop-title">拖拽音频到这里，或点击选择</span>
+        <span class="drop-subtitle" id="file-help">支持 M4A、MP3、WAV、MP4、AAC、FLAC、OGG，最大 2GB</span>
+      </button>
+      <div class="file-preview" id="file-preview" hidden>
+        <span class="file-mark">AUDIO</span><div><strong id="file-name"></strong><span id="file-size"></span></div><button class="clear-button" id="clear-file" type="button" aria-label="移除录音">×</button>
+      </div>
+      <div class="audio-player-shell" id="audio-player-shell" hidden>
+        <span class="audio-player-label">原始录音</span>
+        <audio id="audio-player" controls preload="metadata" aria-label="播放原始录音"></audio>
+      </div>
+      <div class="progress-panel" id="progress-panel" hidden>
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="转录进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-meta"><span id="progress-stage">准备中</span><span id="progress-percent">0%</span></div>
+        <p class="status-message" id="status-message" role="status"></p>
+      </div>
+    </section>
+
+    <section class="card hotwords-card" aria-labelledby="hotwords-title">
+      <div class="section-heading">
+        <div><span class="step">02</span><h3 id="hotwords-title">热词表</h3></div>
+        <span class="support-label">识别上下文</span>
+      </div>
+      <p class="field-help">一行一个词。热词用于帮助模型识别行业术语，不会对生成结果做文本替换。</p>
+      <label class="sr-only" for="hotwords">会议热词，每行一个</label>
+      <textarea id="hotwords" rows="5" placeholder="AGV&#10;EAP&#10;RFID&#10;派工系统"></textarea>
+      <input id="hotwords-file" type="file" accept=".txt,text/plain" hidden>
+      <div class="field-actions"><span class="save-state" id="save-state" role="status"></span><button class="button secondary" id="import-hotwords" type="button">导入 TXT</button><button class="button secondary" id="save-hotwords" type="button">保存热词</button></div>
+    </section>
+
+    <section class="card action-card" aria-labelledby="action-title">
+      <div><span class="step">03</span><h3 id="action-title">开始转录</h3><p>结果会自动生成 TXT，并保留说话人标签与时间戳。</p></div>
+      <button class="button primary" id="start-button" type="button" disabled>开始转录 <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="card result-card" id="result-card" aria-labelledby="result-title" aria-live="polite" hidden>
+      <div class="section-heading"><div><span class="step">DONE</span><h3 id="result-title">转录结果</h3></div><span class="complete-label">已完成</span></div>
+      <div class="result-summary" id="result-summary"></div>
+      <pre class="transcript" id="result-text"></pre>
+      <div class="result-actions">
+        <button class="button secondary" id="edit-result" type="button">编辑结果</button>
+        <a class="button primary download-button" id="download-button" href="#">下载 TXT <span aria-hidden="true">↓</span></a>
+        <button class="button secondary" id="meeting-minutes" type="button">会议纪要</button>
+      </div>
+      <div class="editor-panel" id="editor-panel" hidden>
+        <label class="editor-label" for="result-editor-text">编辑转录文字</label>
+        <textarea id="result-editor-text" rows="14" spellcheck="false"></textarea>
+        <div class="speaker-replace">
+          <div class="replace-heading"><strong>替换讲话人</strong><span>会替换所有匹配的讲话人标签，时间戳保持不变。</span></div>
+          <div class="replace-controls">
+            <label for="speaker-source">原讲话人<select id="speaker-source"></select></label>
+            <label for="speaker-target">替换为<input id="speaker-target" type="text" placeholder="例如：主持人"></label>
+            <button class="button secondary" id="replace-speaker" type="button">全部替换</button>
+          </div>
+        </div>
+        <div class="editor-actions"><span class="save-state" id="editor-state" role="status"></span><button class="button secondary" id="cancel-edit" type="button">取消</button><button class="button primary" id="save-result" type="button">保存修改</button></div>
+      </div>
+      <div class="minutes-panel" id="minutes-panel" hidden>
+        <div class="minutes-heading"><div><strong>会议纪要</strong><span>由 Hermes 根据当前转录文字整理</span></div><span class="save-state" id="minutes-state" role="status"></span></div>
+        <pre class="minutes-text" id="minutes-text"></pre>
+        <div class="minutes-actions">
+          <a class="button secondary" id="download-minutes" href="#">下载纪要 <span aria-hidden="true">↓</span></a>
+          <label for="minutes-email">邮件地址<input id="minutes-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
+          <button class="button primary" id="send-minutes" type="button">发送邮件</button>
+        </div>
+      </div>
+      <p class="field-help">手机端点击后会保存到「文件」App；页面关闭后重新打开，会自动恢复最近一次任务。</p>
+    </section>
+  </main>
+  <script src="/static/app.js?v=20260816-3" defer></script>
+</body>
+</html>
